@@ -376,6 +376,24 @@ let tcp_port_of_uri = [
   "http://foo.bar:8000/", 8000;
 ]
 
+let empty_scheme = [
+  ":", None, "./:";
+  ":x", None, "./:x";
+  ":a/b", None, "./:a/b";
+  "a:b", Some "a", "a:b";
+]
+
+let test_empty_scheme =
+  List.map (fun (id,scheme,exp) ->
+    let test () =
+      let uri = Uri.of_string id in
+      let printer = function None -> "None" | Some _ -> "Some _" in
+      assert_equal ~printer scheme (Uri.scheme uri);
+      assert_equal ~printer:(fun l -> l) exp (Uri.to_string uri)
+    in
+    id >:: test
+  ) empty_scheme
+
 let test_tcp_port_of_uri =
   let string_of_int_option = function None -> "None"
     | Some i -> sprintf "Some %d" i
@@ -765,6 +783,7 @@ let _ =
     @ test_generic_uri_norm
     @ test_rel_id
     @ test_tcp_port_of_uri
+    @ test_empty_scheme
     @ query_key_add_remove
     @ test_with_change
     @ test_canonicalize
